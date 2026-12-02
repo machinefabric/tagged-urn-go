@@ -410,14 +410,18 @@ func isValidUnquotedValueChar(c rune) bool {
 }
 
 // needsQuoting reports whether a value must be quoted to read back as itself: it
-// holds a character a bare value cannot, an uppercase letter (a bare value is
-// lowered), or begins with `*`, `?` or `!` (which a bare value reads as a sigil or
-// a qualifier).
+// holds a character a bare value cannot, lowering would change it (a bare value
+// is lowered by Unicode case mapping, titlecase letters such as `ǅ` included), or
+// it begins with `*`, `?` or `!` (which a bare value reads as a sigil or a
+// qualifier).
 func needsQuoting(value string) bool {
 	for _, c := range value {
-		if !isValidUnquotedValueChar(c) || unicode.IsUpper(c) {
+		if !isValidUnquotedValueChar(c) {
 			return true
 		}
+	}
+	if lowerValue(value) != value {
+		return true
 	}
 	return strings.HasPrefix(value, "*") || strings.HasPrefix(value, "?") || strings.HasPrefix(value, "!")
 }
@@ -496,10 +500,15 @@ type setMember struct {
 // canonicalizeValue reads it, or a set of values (members read before the last
 // `|`, then last) as canonicalizeSet does.
 func finishValue(qualifier rune, key string, members []setMember, last setMember) (Constraint, error) {
+	last = loweredIfUnquoted(last)
 	if len(members) == 0 {
 		return canonicalizeValue(qualifier, last.quoted, key, last.value)
 	}
-	return canonicalizeSet(qualifier, key, append(members, last))
+	lowered := make([]setMember, 0, len(members)+1)
+	for _, member := range members {
+		lowered = append(lowered, loweredIfUnquoted(member))
+	}
+	return canonicalizeSet(qualifier, key, append(lowered, last))
 }
 
 // canonicalizeSet is the constraint a set of values writes:
@@ -811,7 +820,9 @@ func NewTaggedUrnFromString(s string) (*TaggedUrn, error) {
 			} else if c == ';' {
 				return nil, emptyValue(currentKey.String())
 			} else if isValidUnquotedValueChar(c) {
-				currentValue.WriteRune(asciiLower(c))
+				// Collected as written; lowered whole where it ends
+				// (finishValue).
+				currentValue.WriteRune(c)
 				state = stateInUnquotedValue
 			} else {
 				return nil, &TaggedUrnError{
@@ -830,7 +841,7 @@ func NewTaggedUrnFromString(s string) (*TaggedUrn, error) {
 				nextMember(false)
 				state = stateExpectingValueMember
 			} else if isValidUnquotedValueChar(c) {
-				currentValue.WriteRune(asciiLower(c))
+				currentValue.WriteRune(c)
 			} else {
 				return nil, &TaggedUrnError{
 					Code:    ErrorInvalidCharacter,
@@ -910,13 +921,76 @@ func NewTaggedUrnFromString(s string) (*TaggedUrn, error) {
 	return assemble(prefix, tags), nil
 }
 
-// asciiLower lowers an ASCII letter and leaves every other character as it is,
-// as unquoted values are lowered.
-func asciiLower(c rune) rune {
-	if c >= 'A' && c <= 'Z' {
-		return c + ('a' - 'A')
+// lowerValue lowers an unquoted value whole by Unicode's full lowercase
+// mapping, as Rust's str::to_lowercase and JavaScript's toLowerCase give it:
+// every letter with a lowercase form; U+0130 to "i\u0307", the one
+// unconditional mapping of more than one character; and a capital sigma ending
+// a word to "ς" (Final_Sigma). strings.ToLower maps rune by rune and gives
+// neither.
+func lowerValue(value string) string {
+	runes := []rune(value)
+	var b strings.Builder
+	for i, r := range runes {
+		switch {
+		case r == '\u0130':
+			b.WriteString("i\u0307")
+		case r == 'Σ' && isFinalSigma(runes, i):
+			b.WriteRune('ς')
+		default:
+			b.WriteRune(unicode.ToLower(r))
+		}
 	}
-	return c
+	return b.String()
+}
+
+// isFinalSigma is Unicode's Final_Sigma condition at runes[i]: a cased letter
+// comes before it and none after it, case-ignorable characters skipped.
+func isFinalSigma(runes []rune, i int) bool {
+	casedBefore := false
+	for j := i - 1; j >= 0; j-- {
+		if isCaseIgnorable(runes[j]) {
+			continue
+		}
+		casedBefore = isCased(runes[j])
+		break
+	}
+	if !casedBefore {
+		return false
+	}
+	for j := i + 1; j < len(runes); j++ {
+		if isCaseIgnorable(runes[j]) {
+			continue
+		}
+		return !isCased(runes[j])
+	}
+	return true
+}
+
+// isCased is Unicode's Cased property: Lowercase, Uppercase or Lt.
+func isCased(r rune) bool {
+	return unicode.IsLower(r) || unicode.IsUpper(r) || unicode.IsTitle(r) ||
+		unicode.Is(unicode.Other_Lowercase, r) || unicode.Is(unicode.Other_Uppercase, r)
+}
+
+// isCaseIgnorable is Unicode's Case_Ignorable property: Mn, Me, Cf, Lm, Sk, and
+// the Word_Break MidLetter, MidNumLet and Single_Quote characters.
+func isCaseIgnorable(r rune) bool {
+	switch r {
+	case '\'', '.', ':', '\u00B7', '\u0387', '\u05F4', '\u2018', '\u2019', '\u2024',
+		'\u2027', '\uFE13', '\uFE52', '\uFE55', '\uFF07', '\uFF0E', '\uFF1A':
+		return true
+	}
+	return unicode.In(r, unicode.Mn, unicode.Me, unicode.Cf, unicode.Lm, unicode.Sk)
+}
+
+// loweredIfUnquoted is a value as it ends: an unquoted one lowered whole
+// (lowerValue), a quoted one as written.
+func loweredIfUnquoted(member setMember) setMember {
+	if member.quoted {
+		return member
+	}
+	member.value = lowerValue(member.value)
+	return member
 }
 
 // NewTaggedUrnFromTags creates a tagged URN from a prefix and its tags. The prefix

@@ -13,8 +13,8 @@ func exact(value string) Constraint {
 	return Exact(value)
 }
 
-// TEST0001: Tagged urn creation
-func Test0001_TaggedUrnCreation(t *testing.T) {
+// TEST0501: Tagged urn creation
+func Test0501_TaggedUrnCreation(t *testing.T) {
 	taggedUrn, err := NewTaggedUrnFromString("cap:transform;format=json;data-processing")
 
 	assert.NoError(t, err)
@@ -33,8 +33,8 @@ func Test0001_TaggedUrnCreation(t *testing.T) {
 	assert.Equal(t, exact("json"), format)
 }
 
-// TEST0002: Custom prefix
-func Test0002_CustomPrefix(t *testing.T) {
+// TEST0502: Custom prefix
+func Test0502_CustomPrefix(t *testing.T) {
 	urn, err := NewTaggedUrnFromString("myapp:generate;ext=pdf")
 	require.NoError(t, err)
 
@@ -43,8 +43,8 @@ func Test0002_CustomPrefix(t *testing.T) {
 	assert.Equal(t, "myapp:ext=pdf;generate", urn.ToString())
 }
 
-// TEST0003: Prefix case insensitive
-func Test0003_PrefixCaseInsensitive(t *testing.T) {
+// TEST0503: Prefix case insensitive
+func Test0503_PrefixCaseInsensitive(t *testing.T) {
 	urn1, err := NewTaggedUrnFromString("CAP:test")
 	require.NoError(t, err)
 	urn2, err := NewTaggedUrnFromString("cap:test")
@@ -59,8 +59,8 @@ func Test0003_PrefixCaseInsensitive(t *testing.T) {
 	assert.True(t, urn2.Equals(urn3))
 }
 
-// TEST0004: Prefix mismatch error
-func Test0004_PrefixMismatchError(t *testing.T) {
+// TEST0504: Prefix mismatch error
+func Test0504_PrefixMismatchError(t *testing.T) {
 	urn1, err := NewTaggedUrnFromString("cap:test")
 	require.NoError(t, err)
 	urn2, err := NewTaggedUrnFromString("myapp:test")
@@ -73,8 +73,8 @@ func Test0004_PrefixMismatchError(t *testing.T) {
 	assert.Equal(t, ErrorPrefixMismatch, capError.Code)
 }
 
-// TEST0005: Builder with prefix
-func Test0005_BuilderWithPrefix(t *testing.T) {
+// TEST0505: Builder with prefix
+func Test0505_BuilderWithPrefix(t *testing.T) {
 	urn, err := NewTaggedUrnBuilder("custom").
 		Tag("key", "value").
 		Build()
@@ -84,8 +84,8 @@ func Test0005_BuilderWithPrefix(t *testing.T) {
 	assert.Equal(t, "custom:key=value", urn.ToString())
 }
 
-// TEST0006: Canonical string format
-func Test0006_CanonicalStringFormat(t *testing.T) {
+// TEST0519: Canonical string format
+func Test0519_CanonicalStringFormat(t *testing.T) {
 	taggedUrn, err := NewTaggedUrnFromString("cap:generate;target=thumbnail;ext=pdf")
 	require.NoError(t, err)
 
@@ -93,8 +93,8 @@ func Test0006_CanonicalStringFormat(t *testing.T) {
 	assert.Equal(t, "cap:ext=pdf;generate;target=thumbnail", taggedUrn.ToString())
 }
 
-// TEST0007: Prefix required
-func Test0007_PrefixRequired(t *testing.T) {
+// TEST0517: Prefix required
+func Test0517_PrefixRequired(t *testing.T) {
 	// Missing prefix should fail
 	taggedUrn, err := NewTaggedUrnFromString("generate;ext=pdf")
 	assert.Nil(t, taggedUrn)
@@ -119,8 +119,8 @@ func Test0007_PrefixRequired(t *testing.T) {
 	assert.True(t, taggedUrn.HasMarkerTag("generate"))
 }
 
-// TEST0008: Trailing semicolon equivalence
-func Test0008_TrailingSemicolonEquivalence(t *testing.T) {
+// TEST0518: Trailing semicolon equivalence
+func Test0518_TrailingSemicolonEquivalence(t *testing.T) {
 	// Both with and without trailing semicolon should be equivalent
 	urn1, err := NewTaggedUrnFromString("cap:generate;ext=pdf")
 	require.NoError(t, err)
@@ -147,8 +147,8 @@ func Test0008_TrailingSemicolonEquivalence(t *testing.T) {
 	assert.True(t, matches2)
 }
 
-// TEST0009: Invalid tagged urn
-func Test0009_InvalidTaggedUrn(t *testing.T) {
+// TEST8700: Invalid tagged urn
+func Test8700_InvalidTaggedUrn(t *testing.T) {
 	taggedUrn, err := NewTaggedUrnFromString("")
 
 	assert.Nil(t, taggedUrn)
@@ -156,8 +156,8 @@ func Test0009_InvalidTaggedUrn(t *testing.T) {
 	assert.Equal(t, ErrorInvalidFormat, err.(*TaggedUrnError).Code)
 }
 
-// TEST0010: Valueless tag parsing
-func Test0010_ValuelessTagParsing(t *testing.T) {
+// TEST8701: Valueless tag parsing
+func Test8701_ValuelessTagParsing(t *testing.T) {
 	// Value-less tag is now valid and treated as wildcard
 	taggedUrn, err := NewTaggedUrnFromString("cap:optimize")
 
@@ -169,8 +169,8 @@ func Test0010_ValuelessTagParsing(t *testing.T) {
 	assert.Equal(t, "cap:optimize", taggedUrn.ToString())
 }
 
-// TEST0011: Invalid characters
-func Test0011_InvalidCharacters(t *testing.T) {
+// TEST8702: Invalid characters
+func Test8702_InvalidCharacters(t *testing.T) {
 	taggedUrn, err := NewTaggedUrnFromString("cap:type@invalid=value")
 
 	assert.Nil(t, taggedUrn)
@@ -178,8 +178,8 @@ func Test0011_InvalidCharacters(t *testing.T) {
 	assert.Equal(t, ErrorInvalidCharacter, err.(*TaggedUrnError).Code)
 }
 
-// TEST0012: Tag matching
-func Test0012_TagMatching(t *testing.T) {
+// TEST0520: Tag matching
+func Test0520_TagMatching(t *testing.T) {
 	urn, err := NewTaggedUrnFromString("cap:generate;ext=pdf;target=thumbnail")
 	require.NoError(t, err)
 
@@ -212,8 +212,8 @@ func Test0012_TagMatching(t *testing.T) {
 	assert.False(t, matches)
 }
 
-// TEST0013: Missing tag handling
-func Test0013_MissingTagHandling(t *testing.T) {
+// TEST0522: Missing tag handling
+func Test0522_MissingTagHandling(t *testing.T) {
 	// NEW SEMANTICS: Missing tag in instance means the tag doesn't exist.
 	// Pattern constraints must be satisfied by instance.
 
@@ -253,8 +253,8 @@ func Test0013_MissingTagHandling(t *testing.T) {
 	assert.False(t, matches) // Instance missing ext, pattern requires ext to be present
 }
 
-// TEST0014: Specificity
-func Test0014_Specificity(t *testing.T) {
+// TEST0523: Specificity
+func Test0523_Specificity(t *testing.T) {
 	// Six-form per-tag specificity ladder:
 	//   ?x        : 0  (no constraint)
 	//   x?=v      : 1  (absent OR not v)
@@ -297,8 +297,8 @@ func Test0014_Specificity(t *testing.T) {
 	assert.True(t, moreSpecific) // exact(4) > marker(2)
 }
 
-// TEST0015: Compatibility
-func Test0015_Compatibility(t *testing.T) {
+// TEST0526: Compatibility
+func Test0526_Compatibility(t *testing.T) {
 	// TEST526: Compatibility now uses directional Accepts
 	// General pattern (fewer tags) accepts specific instance (more tags)
 	general, err := NewTaggedUrnFromString("cap:generate")
@@ -330,8 +330,8 @@ func Test0015_Compatibility(t *testing.T) {
 	assert.False(t, accepts)
 }
 
-// TEST0016: Convenience methods
-func Test0016_ConvenienceMethods(t *testing.T) {
+// TEST8703: Convenience methods
+func Test8703_ConvenienceMethods(t *testing.T) {
 	urn, err := NewTaggedUrnFromString("cap:generate;ext=pdf;output=binary;target=thumbnail")
 	require.NoError(t, err)
 
@@ -350,8 +350,8 @@ func Test0016_ConvenienceMethods(t *testing.T) {
 	assert.Equal(t, exact("binary"), output)
 }
 
-// TEST0017: Builder
-func Test0017_Builder(t *testing.T) {
+// TEST0524: Builder
+func Test0524_Builder(t *testing.T) {
 	urn, err := NewTaggedUrnBuilder("cap").
 		Marker("generate").
 		Tag("target", "thumbnail").
@@ -367,8 +367,8 @@ func Test0017_Builder(t *testing.T) {
 	assert.Equal(t, exact("binary"), output)
 }
 
-// TEST0018: With tag
-func Test0018_WithTag(t *testing.T) {
+// TEST8704: With tag
+func Test8704_WithTag(t *testing.T) {
 	original, err := NewTaggedUrnFromString("cap:generate")
 	require.NoError(t, err)
 
@@ -381,8 +381,8 @@ func Test0018_WithTag(t *testing.T) {
 	assert.Equal(t, "cap:generate", original.ToString())
 }
 
-// TEST0019: Without tag
-func Test0019_WithoutTag(t *testing.T) {
+// TEST8705: Without tag
+func Test8705_WithoutTag(t *testing.T) {
 	original, err := NewTaggedUrnFromString("cap:generate;ext=pdf")
 	require.NoError(t, err)
 
@@ -394,8 +394,8 @@ func Test0019_WithoutTag(t *testing.T) {
 	assert.Equal(t, "cap:ext=pdf;generate", original.ToString())
 }
 
-// TEST0020: Wildcard tag
-func Test0020_WildcardTag(t *testing.T) {
+// TEST0530: Wildcard tag
+func Test0530_WildcardTag(t *testing.T) {
 	urn, err := NewTaggedUrnFromString("cap:ext=pdf")
 	require.NoError(t, err)
 
@@ -418,8 +418,8 @@ func Test0020_WildcardTag(t *testing.T) {
 	assert.True(t, matches)
 }
 
-// TEST0021: Subset
-func Test0021_Subset(t *testing.T) {
+// TEST8706: Subset
+func Test8706_Subset(t *testing.T) {
 	urn, err := NewTaggedUrnFromString("cap:generate;ext=pdf;output=binary;target=thumbnail;")
 	require.NoError(t, err)
 
@@ -428,8 +428,8 @@ func Test0021_Subset(t *testing.T) {
 	assert.Equal(t, "cap:ext=pdf", subset.ToString())
 }
 
-// TEST0022: Merge
-func Test0022_Merge(t *testing.T) {
+// TEST8707: Merge
+func Test8707_Merge(t *testing.T) {
 	urn1, err := NewTaggedUrnFromString("cap:generate")
 	require.NoError(t, err)
 
@@ -442,8 +442,8 @@ func Test0022_Merge(t *testing.T) {
 	assert.Equal(t, "cap:ext=pdf;generate;output=binary", merged.ToString())
 }
 
-// TEST0023: Merge prefix mismatch
-func Test0023_MergePrefixMismatch(t *testing.T) {
+// TEST0529: Merge prefix mismatch
+func Test0529_MergePrefixMismatch(t *testing.T) {
 	urn1, err := NewTaggedUrnFromString("cap:generate")
 	require.NoError(t, err)
 
@@ -457,8 +457,8 @@ func Test0023_MergePrefixMismatch(t *testing.T) {
 	assert.Equal(t, ErrorPrefixMismatch, capError.Code)
 }
 
-// TEST0024: Equality
-func Test0024_Equality(t *testing.T) {
+// TEST8708: Equality
+func Test8708_Equality(t *testing.T) {
 	urn1, err := NewTaggedUrnFromString("cap:generate")
 	require.NoError(t, err)
 
@@ -472,8 +472,8 @@ func Test0024_Equality(t *testing.T) {
 	assert.False(t, urn1.Equals(urn3))
 }
 
-// TEST0025: Equality different prefix
-func Test0025_EqualityDifferentPrefix(t *testing.T) {
+// TEST8709: Equality different prefix
+func Test8709_EqualityDifferentPrefix(t *testing.T) {
 	urn1, err := NewTaggedUrnFromString("cap:generate")
 	require.NoError(t, err)
 
@@ -483,8 +483,8 @@ func Test0025_EqualityDifferentPrefix(t *testing.T) {
 	assert.False(t, urn1.Equals(urn2))
 }
 
-// TEST0026: Urn matcher
-func Test0026_UrnMatcher(t *testing.T) {
+// TEST8710: Urn matcher
+func Test8710_UrnMatcher(t *testing.T) {
 	matcher := &UrnMatcher{}
 
 	urns := []*TaggedUrn{}
@@ -512,8 +512,8 @@ func Test0026_UrnMatcher(t *testing.T) {
 	assert.Equal(t, "cap:ext=pdf;generate", best.ToString())
 }
 
-// TEST0027: Urn matcher prefix mismatch
-func Test0027_UrnMatcherPrefixMismatch(t *testing.T) {
+// TEST8711: Urn matcher prefix mismatch
+func Test8711_UrnMatcherPrefixMismatch(t *testing.T) {
 	matcher := &UrnMatcher{}
 
 	urns := []*TaggedUrn{}
@@ -529,8 +529,8 @@ func Test0027_UrnMatcherPrefixMismatch(t *testing.T) {
 	assert.Error(t, err)
 }
 
-// TEST0028: J s o n serialization
-func Test0028_JSONSerialization(t *testing.T) {
+// TEST8712: J s o n serialization
+func Test8712_JSONSerialization(t *testing.T) {
 	original, err := NewTaggedUrnFromString("cap:generate")
 	require.NoError(t, err)
 
@@ -544,8 +544,8 @@ func Test0028_JSONSerialization(t *testing.T) {
 	assert.True(t, original.Equals(&decoded))
 }
 
-// TEST0029: J s o n serialization with custom prefix
-func Test0029_JSONSerializationWithCustomPrefix(t *testing.T) {
+// TEST8713: J s o n serialization with custom prefix
+func Test8713_JSONSerializationWithCustomPrefix(t *testing.T) {
 	original, err := NewTaggedUrnFromString("myapp:key=value")
 	require.NoError(t, err)
 
@@ -559,8 +559,8 @@ func Test0029_JSONSerializationWithCustomPrefix(t *testing.T) {
 	assert.Equal(t, "myapp", decoded.GetPrefix())
 }
 
-// TEST0030: Unquoted values lowercased
-func Test0030_UnquotedValuesLowercased(t *testing.T) {
+// TEST0506: Unquoted values lowercased
+func Test0506_UnquotedValuesLowercased(t *testing.T) {
 	// Unquoted keys AND values are normalized to lowercase.
 	urn, err := NewTaggedUrnFromString("cap:ext=pdf;generate;target=thumbnail;")
 	require.NoError(t, err)
@@ -588,8 +588,8 @@ func Test0030_UnquotedValuesLowercased(t *testing.T) {
 	assert.True(t, urn.Equals(urn2))
 }
 
-// TEST0031: Quoted values preserve case
-func Test0031_QuotedValuesPreserveCase(t *testing.T) {
+// TEST0507: Quoted values preserve case
+func Test0507_QuotedValuesPreserveCase(t *testing.T) {
 	// Quoted values preserve their case
 	urn, err := NewTaggedUrnFromString(`cap:key="Value With Spaces"`)
 	require.NoError(t, err)
@@ -617,8 +617,8 @@ func Test0031_QuotedValuesPreserveCase(t *testing.T) {
 	assert.False(t, unquoted.Equals(quoted))         // NOT equal
 }
 
-// TEST0032: Quoted value special chars
-func Test0032_QuotedValueSpecialChars(t *testing.T) {
+// TEST0508: Quoted value special chars
+func Test0508_QuotedValueSpecialChars(t *testing.T) {
 	// Semicolons in quoted values
 	urn, err := NewTaggedUrnFromString(`cap:key="value;with;semicolons"`)
 	require.NoError(t, err)
@@ -641,8 +641,8 @@ func Test0032_QuotedValueSpecialChars(t *testing.T) {
 	assert.Equal(t, exact("hello world"), value3)
 }
 
-// TEST0033: Quoted value escape sequences
-func Test0033_QuotedValueEscapeSequences(t *testing.T) {
+// TEST0509: Quoted value escape sequences
+func Test0509_QuotedValueEscapeSequences(t *testing.T) {
 	// Escaped quotes
 	urn, err := NewTaggedUrnFromString(`cap:key="value\"quoted\""`)
 	require.NoError(t, err)
@@ -665,8 +665,8 @@ func Test0033_QuotedValueEscapeSequences(t *testing.T) {
 	assert.Equal(t, exact(`say "hello\world"`), value3)
 }
 
-// TEST0034: Mixed quoted unquoted
-func Test0034_MixedQuotedUnquoted(t *testing.T) {
+// TEST0510: Mixed quoted unquoted
+func Test0510_MixedQuotedUnquoted(t *testing.T) {
 	urn, err := NewTaggedUrnFromString(`cap:a="Quoted";b=simple`)
 	require.NoError(t, err)
 
@@ -679,8 +679,8 @@ func Test0034_MixedQuotedUnquoted(t *testing.T) {
 	assert.Equal(t, exact("simple"), b)
 }
 
-// TEST0035: Unterminated quote error
-func Test0035_UnterminatedQuoteError(t *testing.T) {
+// TEST0511: Unterminated quote error
+func Test0511_UnterminatedQuoteError(t *testing.T) {
 	urn, err := NewTaggedUrnFromString(`cap:key="unterminated`)
 	assert.Nil(t, urn)
 	assert.Error(t, err)
@@ -689,8 +689,8 @@ func Test0035_UnterminatedQuoteError(t *testing.T) {
 	assert.Equal(t, ErrorUnterminatedQuote, urnError.Code)
 }
 
-// TEST0036: Invalid escape sequence error
-func Test0036_InvalidEscapeSequenceError(t *testing.T) {
+// TEST0512: Invalid escape sequence error
+func Test0512_InvalidEscapeSequenceError(t *testing.T) {
 	urn, err := NewTaggedUrnFromString(`cap:key="bad\n"`)
 	assert.Nil(t, urn)
 	assert.Error(t, err)
@@ -707,8 +707,8 @@ func Test0036_InvalidEscapeSequenceError(t *testing.T) {
 	assert.Equal(t, ErrorInvalidEscapeSequence, urnError2.Code)
 }
 
-// TEST0037: Serialization smart quoting
-func Test0037_SerializationSmartQuoting(t *testing.T) {
+// TEST0513: Serialization smart quoting
+func Test0513_SerializationSmartQuoting(t *testing.T) {
 	// Simple lowercase value - no quoting needed
 	urn, err := NewTaggedUrnBuilder("cap").Tag("key", "simple").Build()
 	require.NoError(t, err)
@@ -740,8 +740,8 @@ func Test0037_SerializationSmartQuoting(t *testing.T) {
 	assert.Equal(t, `cap:key="path\\file"`, urn6.ToString())
 }
 
-// TEST0038: Round trip simple
-func Test0038_RoundTripSimple(t *testing.T) {
+// TEST0514: Round trip simple
+func Test0514_RoundTripSimple(t *testing.T) {
 	original := "cap:generate;ext=pdf"
 	urn, err := NewTaggedUrnFromString(original)
 	require.NoError(t, err)
@@ -751,8 +751,8 @@ func Test0038_RoundTripSimple(t *testing.T) {
 	assert.True(t, urn.Equals(reparsed))
 }
 
-// TEST0039: Round trip quoted
-func Test0039_RoundTripQuoted(t *testing.T) {
+// TEST0515: Round trip quoted
+func Test0515_RoundTripQuoted(t *testing.T) {
 	original := `cap:key="Value With Spaces"`
 	urn, err := NewTaggedUrnFromString(original)
 	require.NoError(t, err)
@@ -765,8 +765,8 @@ func Test0039_RoundTripQuoted(t *testing.T) {
 	assert.Equal(t, exact("Value With Spaces"), value)
 }
 
-// TEST0040: Round trip escapes
-func Test0040_RoundTripEscapes(t *testing.T) {
+// TEST0516: Round trip escapes
+func Test0516_RoundTripEscapes(t *testing.T) {
 	original := `cap:key="value\"with\\escapes"`
 	urn, err := NewTaggedUrnFromString(original)
 	require.NoError(t, err)
@@ -779,8 +779,8 @@ func Test0040_RoundTripEscapes(t *testing.T) {
 	assert.True(t, urn.Equals(reparsed))
 }
 
-// TEST0041: Matching case sensitive values
-func Test0041_MatchingCaseSensitiveValues(t *testing.T) {
+// TEST0521: Matching case sensitive values
+func Test0521_MatchingCaseSensitiveValues(t *testing.T) {
 	// Values with different case should NOT match
 	urn1, err := NewTaggedUrnFromString(`cap:key="Value"`)
 	require.NoError(t, err)
@@ -803,8 +803,8 @@ func Test0041_MatchingCaseSensitiveValues(t *testing.T) {
 	assert.True(t, matches3)
 }
 
-// TEST0042: Builder preserves case
-func Test0042_BuilderPreservesCase(t *testing.T) {
+// TEST0525: Builder preserves case
+func Test0525_BuilderPreservesCase(t *testing.T) {
 	urn, err := NewTaggedUrnBuilder("cap").
 		Tag("KEY", "ValueWithCase").
 		Build()
@@ -819,8 +819,8 @@ func Test0042_BuilderPreservesCase(t *testing.T) {
 	assert.Equal(t, `cap:key="ValueWithCase"`, urn.ToString())
 }
 
-// TEST0043: Has tag case sensitive
-func Test0043_HasTagCaseSensitive(t *testing.T) {
+// TEST0538: Has tag case sensitive
+func Test0538_HasTagCaseSensitive(t *testing.T) {
 	urn, err := NewTaggedUrnFromString(`cap:key="Value"`)
 	require.NoError(t, err)
 
@@ -836,8 +836,8 @@ func Test0043_HasTagCaseSensitive(t *testing.T) {
 	assert.True(t, urn.HasTag("Key", "Value"))
 }
 
-// TEST0044: With tag preserves value
-func Test0044_WithTagPreservesValue(t *testing.T) {
+// TEST0539: With tag preserves value
+func Test0539_WithTagPreservesValue(t *testing.T) {
 	urn, err := NewTaggedUrnFromTags("cap", map[string]Constraint{})
 	require.NoError(t, err)
 	modified, err := urn.WithTag("key", exact("ValueWithCase"))
@@ -848,8 +848,8 @@ func Test0044_WithTagPreservesValue(t *testing.T) {
 	assert.Equal(t, exact("ValueWithCase"), value)
 }
 
-// TEST0045: Semantic equivalence
-func Test0045_SemanticEquivalence(t *testing.T) {
+// TEST0542: Semantic equivalence
+func Test0542_SemanticEquivalence(t *testing.T) {
 	// Unquoted and quoted simple lowercase values are equivalent
 	unquoted, err := NewTaggedUrnFromString("cap:key=simple")
 	require.NoError(t, err)
@@ -862,8 +862,8 @@ func Test0045_SemanticEquivalence(t *testing.T) {
 	assert.Equal(t, "cap:key=simple", quoted.ToString())
 }
 
-// TEST0046: Empty tagged urn
-func Test0046_EmptyTaggedUrn(t *testing.T) {
+// TEST0531: Empty tagged urn
+func Test0531_EmptyTaggedUrn(t *testing.T) {
 	// Empty tagged URN is valid
 	empty, err := NewTaggedUrnFromString("cap:")
 	assert.NoError(t, err)
@@ -900,16 +900,16 @@ func Test0046_EmptyTaggedUrn(t *testing.T) {
 	assert.Equal(t, "cap:", empty2.ToString())
 }
 
-// TEST0047: Empty with custom prefix
-func Test0047_EmptyWithCustomPrefix(t *testing.T) {
+// TEST0532: Empty with custom prefix
+func Test0532_EmptyWithCustomPrefix(t *testing.T) {
 	empty, err := NewTaggedUrnFromString("myapp:")
 	require.NoError(t, err)
 	assert.Equal(t, "myapp", empty.GetPrefix())
 	assert.Equal(t, "myapp:", empty.ToString())
 }
 
-// TEST0048: Extended character support
-func Test0048_ExtendedCharacterSupport(t *testing.T) {
+// TEST0533: Extended character support
+func Test0533_ExtendedCharacterSupport(t *testing.T) {
 	// Test forward slashes and colons in tag components
 	urn, err := NewTaggedUrnFromString("cap:url=https://example_org/api;path=/some/file")
 	assert.NoError(t, err)
@@ -933,8 +933,8 @@ func Test0048_ExtendedCharacterSupport(t *testing.T) {
 	assert.Error(t, err)
 }
 
-// TEST0049: Wildcard restrictions
-func Test0049_WildcardRestrictions(t *testing.T) {
+// TEST0534: Wildcard restrictions
+func Test0534_WildcardRestrictions(t *testing.T) {
 	// Wildcard should be rejected in keys
 	invalidKey, err := NewTaggedUrnFromString("cap:*=value")
 	assert.Error(t, err)
@@ -953,8 +953,8 @@ func Test0049_WildcardRestrictions(t *testing.T) {
 	assert.Equal(t, Present(), value)
 }
 
-// TEST0050: Duplicate key rejection
-func Test0050_DuplicateKeyRejection(t *testing.T) {
+// TEST0535: Duplicate key rejection
+func Test0535_DuplicateKeyRejection(t *testing.T) {
 	// Duplicate keys should be rejected
 	duplicate, err := NewTaggedUrnFromString("cap:key=value1;key=value2")
 	assert.Error(t, err)
@@ -964,8 +964,8 @@ func Test0050_DuplicateKeyRejection(t *testing.T) {
 	assert.Equal(t, ErrorDuplicateKey, urnError.Code)
 }
 
-// TEST0051: Numeric key restriction
-func Test0051_NumericKeyRestriction(t *testing.T) {
+// TEST0536: Numeric key restriction
+func Test0536_NumericKeyRestriction(t *testing.T) {
 	// A key begins with a letter, so neither a numeric key nor one that starts
 	// with a digit is an identifier
 	for _, refused := range []string{"cap:123=value", "cap:123key=value"} {
@@ -991,8 +991,8 @@ func Test0051_NumericKeyRestriction(t *testing.T) {
 	assert.Equal(t, exact("123"), value)
 }
 
-// TEST0052: Empty value error
-func Test0052_EmptyValueError(t *testing.T) {
+// TEST0537: Empty value error
+func Test0537_EmptyValueError(t *testing.T) {
 	urn, err := NewTaggedUrnFromString("cap:key=")
 	assert.Nil(t, urn)
 	assert.Error(t, err)
@@ -1002,8 +1002,8 @@ func Test0052_EmptyValueError(t *testing.T) {
 	assert.Error(t, err)
 }
 
-// TEST0053: Matching different prefixes error
-func Test0053_MatchingDifferentPrefixesError(t *testing.T) {
+// TEST0552: Matching different prefixes error
+func Test0552_MatchingDifferentPrefixesError(t *testing.T) {
 	// URNs with different prefixes should cause an error, not just return false
 	urn1, err := NewTaggedUrnFromString("cap:test")
 	require.NoError(t, err)
@@ -1026,7 +1026,7 @@ func Test0053_MatchingDifferentPrefixesError(t *testing.T) {
 // All implementations (Rust, Go, JS, ObjC) must pass these identically
 // ============================================================================
 
-func Test0054_MatchingSemantics_Test1_ExactMatch(t *testing.T) {
+func Test0543_MatchingSemantics_Test1_ExactMatch(t *testing.T) {
 	// Test 1: Exact match
 	// URN:     cap:generate;ext=pdf
 	// Request: cap:generate;ext=pdf
@@ -1042,8 +1042,8 @@ func Test0054_MatchingSemantics_Test1_ExactMatch(t *testing.T) {
 	assert.True(t, matches, "Test 1: Exact match should succeed")
 }
 
-// TEST0055: Matching semantics  test2  instance missing tag
-func Test0055_MatchingSemantics_Test2_InstanceMissingTag(t *testing.T) {
+// TEST0544: Matching semantics  test2  instance missing tag
+func Test0544_MatchingSemantics_Test2_InstanceMissingTag(t *testing.T) {
 	// Test 2: Instance missing tag
 	// Instance: cap:generate;in=media:;out=media:
 	// Pattern:  cap:generate;ext=pdf
@@ -1069,8 +1069,8 @@ func Test0055_MatchingSemantics_Test2_InstanceMissingTag(t *testing.T) {
 	assert.True(t, matches, "Pattern with ext=? should match instance without ext")
 }
 
-// TEST0056: Matching semantics  test3  urn has extra tag
-func Test0056_MatchingSemantics_Test3_UrnHasExtraTag(t *testing.T) {
+// TEST0545: Matching semantics  test3  urn has extra tag
+func Test0545_MatchingSemantics_Test3_UrnHasExtraTag(t *testing.T) {
 	// Test 3: URN has extra tag
 	// URN:     cap:generate;ext=pdf;version=2
 	// Request: cap:generate;ext=pdf
@@ -1086,8 +1086,8 @@ func Test0056_MatchingSemantics_Test3_UrnHasExtraTag(t *testing.T) {
 	assert.True(t, matches, "Test 3: URN with extra tag should match")
 }
 
-// TEST0057: Matching semantics  test4  request has wildcard
-func Test0057_MatchingSemantics_Test4_RequestHasWildcard(t *testing.T) {
+// TEST0546: Matching semantics  test4  request has wildcard
+func Test0546_MatchingSemantics_Test4_RequestHasWildcard(t *testing.T) {
 	// Test 4: Request has wildcard
 	// URN:     cap:generate;ext=pdf
 	// Request: cap:generate;ext=*
@@ -1103,8 +1103,8 @@ func Test0057_MatchingSemantics_Test4_RequestHasWildcard(t *testing.T) {
 	assert.True(t, matches, "Test 4: Request wildcard should match")
 }
 
-// TEST0058: Matching semantics  test5  urn has wildcard
-func Test0058_MatchingSemantics_Test5_UrnHasWildcard(t *testing.T) {
+// TEST0547: Matching semantics  test5  urn has wildcard
+func Test0547_MatchingSemantics_Test5_UrnHasWildcard(t *testing.T) {
 	// An instance's wildcard promises presence, not the value asked for:
 	// "some ext" does not satisfy ext=pdf, and a pdf satisfies "some ext".
 	urn, err := NewTaggedUrnFromString("cap:generate;ext=*")
@@ -1121,8 +1121,8 @@ func Test0058_MatchingSemantics_Test5_UrnHasWildcard(t *testing.T) {
 	assert.True(t, matches, "ext=pdf satisfies some ext")
 }
 
-// TEST0059: Matching semantics  test6  value mismatch
-func Test0059_MatchingSemantics_Test6_ValueMismatch(t *testing.T) {
+// TEST0548: Matching semantics  test6  value mismatch
+func Test0548_MatchingSemantics_Test6_ValueMismatch(t *testing.T) {
 	// Test 6: Value mismatch
 	// URN:     cap:generate;ext=pdf
 	// Request: cap:generate;ext=docx
@@ -1138,8 +1138,8 @@ func Test0059_MatchingSemantics_Test6_ValueMismatch(t *testing.T) {
 	assert.False(t, matches, "Test 6: Value mismatch should not match")
 }
 
-// TEST0060: Matching semantics  test7  pattern has extra tag
-func Test0060_MatchingSemantics_Test7_PatternHasExtraTag(t *testing.T) {
+// TEST0549: Matching semantics  test7  pattern has extra tag
+func Test0549_MatchingSemantics_Test7_PatternHasExtraTag(t *testing.T) {
 	// Test 7: Pattern has extra tag that instance doesn't have
 	// Instance: cap:generate-thumbnail;out="media:binary"
 	// Pattern:  cap:generate-thumbnail;out="media:binary";ext=wav
@@ -1164,8 +1164,8 @@ func Test0060_MatchingSemantics_Test7_PatternHasExtraTag(t *testing.T) {
 	assert.True(t, matches)
 }
 
-// TEST0061: Matching semantics  test8  empty pattern matches anything
-func Test0061_MatchingSemantics_Test8_EmptyPatternMatchesAnything(t *testing.T) {
+// TEST0550: Matching semantics  test8  empty pattern matches anything
+func Test0550_MatchingSemantics_Test8_EmptyPatternMatchesAnything(t *testing.T) {
 	// Test 8: Empty PATTERN matches any INSTANCE
 	// Instance: cap:generate;ext=pdf
 	// Pattern:  cap:
@@ -1193,8 +1193,8 @@ func Test0061_MatchingSemantics_Test8_EmptyPatternMatchesAnything(t *testing.T) 
 	assert.False(t, matches, "Empty instance should NOT match pattern with requirements")
 }
 
-// TEST0062: Matching semantics  test9  cross dimension constraints
-func Test0062_MatchingSemantics_Test9_CrossDimensionConstraints(t *testing.T) {
+// TEST0551: Matching semantics  test9  cross dimension constraints
+func Test0551_MatchingSemantics_Test9_CrossDimensionConstraints(t *testing.T) {
 	// Test 9: Cross-dimension constraints
 	// Instance: cap:generate;in=media:;out=media:
 	// Pattern:  cap:ext=pdf
@@ -1226,7 +1226,7 @@ func Test0062_MatchingSemantics_Test9_CrossDimensionConstraints(t *testing.T) {
 // Value-less tags are equivalent to wildcard tags (key=*)
 // ============================================================================
 
-func Test0063_ValuelessTagParsingSingle(t *testing.T) {
+func Test0553_ValuelessTagParsingSingle(t *testing.T) {
 	// Single value-less tag
 	urn, err := NewTaggedUrnFromString("cap:optimize")
 	require.NoError(t, err)
@@ -1238,8 +1238,8 @@ func Test0063_ValuelessTagParsingSingle(t *testing.T) {
 	assert.Equal(t, "cap:optimize", urn.ToString())
 }
 
-// TEST0064: Valueless tag parsing multiple
-func Test0064_ValuelessTagParsingMultiple(t *testing.T) {
+// TEST0554: Valueless tag parsing multiple
+func Test0554_ValuelessTagParsingMultiple(t *testing.T) {
 	// Multiple value-less tags
 	urn, err := NewTaggedUrnFromString("cap:fast;optimize;secure")
 	require.NoError(t, err)
@@ -1260,8 +1260,8 @@ func Test0064_ValuelessTagParsingMultiple(t *testing.T) {
 	assert.Equal(t, "cap:fast;optimize;secure", urn.ToString())
 }
 
-// TEST0065: Valueless tag mixed with valued
-func Test0065_ValuelessTagMixedWithValued(t *testing.T) {
+// TEST0555: Valueless tag mixed with valued
+func Test0555_ValuelessTagMixedWithValued(t *testing.T) {
 	// Mix of value-less and valued tags
 	urn, err := NewTaggedUrnFromString("cap:generate;optimize;ext=pdf;secure")
 	require.NoError(t, err)
@@ -1284,8 +1284,8 @@ func Test0065_ValuelessTagMixedWithValued(t *testing.T) {
 	assert.Equal(t, "cap:ext=pdf;generate;optimize;secure", urn.ToString())
 }
 
-// TEST0066: Valueless tag at end
-func Test0066_ValuelessTagAtEnd(t *testing.T) {
+// TEST0556: Valueless tag at end
+func Test0556_ValuelessTagAtEnd(t *testing.T) {
 	// Value-less tag at the end (no trailing semicolon)
 	urn, err := NewTaggedUrnFromString("cap:generate;optimize")
 	require.NoError(t, err)
@@ -1299,8 +1299,8 @@ func Test0066_ValuelessTagAtEnd(t *testing.T) {
 	assert.Equal(t, "cap:generate;optimize", urn.ToString())
 }
 
-// TEST0067: Valueless tag equivalence to wildcard
-func Test0067_ValuelessTagEquivalenceToWildcard(t *testing.T) {
+// TEST0557: Valueless tag equivalence to wildcard
+func Test0557_ValuelessTagEquivalenceToWildcard(t *testing.T) {
 	// Value-less tag is equivalent to explicit wildcard
 	valueless, err := NewTaggedUrnFromString("cap:ext")
 	require.NoError(t, err)
@@ -1314,8 +1314,8 @@ func Test0067_ValuelessTagEquivalenceToWildcard(t *testing.T) {
 	assert.Equal(t, "cap:ext", wildcard.ToString())
 }
 
-// TEST0068: Valueless tag matching
-func Test0068_ValuelessTagMatching(t *testing.T) {
+// TEST0558: Valueless tag matching
+func Test0558_ValuelessTagMatching(t *testing.T) {
 	// A valueless tag promises presence, not a value. Reading `ext` as
 	// "whatever the pattern wants" made `ext` and `ext=pdf` equivalent and
 	// refinement non-transitive; refinement is inclusion of what each form
@@ -1350,8 +1350,8 @@ func Test0068_ValuelessTagMatching(t *testing.T) {
 	assert.False(t, equiv, "ext and ext=pdf are different tag sets")
 }
 
-// TEST0069: Valueless tag in pattern
-func Test0069_ValuelessTagInPattern(t *testing.T) {
+// TEST0559: Valueless tag in pattern
+func Test0559_ValuelessTagInPattern(t *testing.T) {
 	// Pattern with value-less tag (K=*) requires instance to have the tag
 	pattern, err := NewTaggedUrnFromString("cap:generate;ext")
 	require.NoError(t, err)
@@ -1384,8 +1384,8 @@ func Test0069_ValuelessTagInPattern(t *testing.T) {
 	assert.True(t, matches)
 }
 
-// TEST0070: Valueless tag specificity
-func Test0070_ValuelessTagSpecificity(t *testing.T) {
+// TEST0560: Valueless tag specificity
+func Test0560_ValuelessTagSpecificity(t *testing.T) {
 	// Six-form ladder: ?x=0, x?=v=1, x=*=2, x!=v=3, x=v=4, !x=5.
 	urn1, err := NewTaggedUrnFromString("cap:generate") // 1 marker (=*)
 	require.NoError(t, err)
@@ -1399,8 +1399,8 @@ func Test0070_ValuelessTagSpecificity(t *testing.T) {
 	assert.Equal(t, 6, urn3.Specificity()) // 1 marker + 1 exact = 2 + 4 = 6
 }
 
-// TEST0071: Valueless tag roundtrip
-func Test0071_ValuelessTagRoundtrip(t *testing.T) {
+// TEST0561: Valueless tag roundtrip
+func Test0561_ValuelessTagRoundtrip(t *testing.T) {
 	// Round-trip parsing and serialization
 	original := "cap:ext=pdf;generate;optimize;secure"
 	urn, err := NewTaggedUrnFromString(original)
@@ -1412,8 +1412,8 @@ func Test0071_ValuelessTagRoundtrip(t *testing.T) {
 	assert.Equal(t, original, serialized)
 }
 
-// TEST0072: Valueless tag case normalization
-func Test0072_ValuelessTagCaseNormalization(t *testing.T) {
+// TEST0562: Valueless tag case normalization
+func Test0562_ValuelessTagCaseNormalization(t *testing.T) {
 	// Value-less tags are normalized to lowercase like other keys
 	urn, err := NewTaggedUrnFromString("cap:OPTIMIZE;Fast;SECURE")
 	require.NoError(t, err)
@@ -1433,8 +1433,8 @@ func Test0072_ValuelessTagCaseNormalization(t *testing.T) {
 	assert.Equal(t, "cap:fast;optimize;secure", urn.ToString())
 }
 
-// TEST0073: Empty value still error
-func Test0073_EmptyValueStillError(t *testing.T) {
+// TEST0563: Empty value still error
+func Test0563_EmptyValueStillError(t *testing.T) {
 	// Empty value with = is still an error (different from value-less)
 	urn, err := NewTaggedUrnFromString("cap:key=")
 	assert.Nil(t, urn)
@@ -1445,8 +1445,8 @@ func Test0073_EmptyValueStillError(t *testing.T) {
 	assert.Error(t, err)
 }
 
-// TEST0074: Valueless tag compatibility
-func Test0074_ValuelessTagCompatibility(t *testing.T) {
+// TEST0564: Valueless tag compatibility
+func Test0564_ValuelessTagCompatibility(t *testing.T) {
 	// TEST564: Value-less tag (ext=*) accepts any specific value
 	pattern, err := NewTaggedUrnFromString("cap:generate;ext")
 	require.NoError(t, err)
@@ -1474,8 +1474,8 @@ func Test0074_ValuelessTagCompatibility(t *testing.T) {
 	assert.False(t, accepts)
 }
 
-// TEST0075: Valueless numeric key still rejected
-func Test0075_ValuelessNumericKeyStillRejected(t *testing.T) {
+// TEST0565: Valueless numeric key still rejected
+func Test0565_ValuelessNumericKeyStillRejected(t *testing.T) {
 	// A value-less tag's key is an identifier too, so it begins with a letter
 	for _, refused := range []string{"cap:123", "cap:generate;456"} {
 		urn, err := NewTaggedUrnFromString(refused)
@@ -1486,8 +1486,8 @@ func Test0075_ValuelessNumericKeyStillRejected(t *testing.T) {
 	}
 }
 
-// TEST0076: Whitespace in input rejected
-func Test0076_WhitespaceInInputRejected(t *testing.T) {
+// TEST0566: Whitespace in input rejected
+func Test0566_WhitespaceInInputRejected(t *testing.T) {
 	// Leading whitespace fails hard
 	urn, err := NewTaggedUrnFromString(" cap:test")
 	assert.Nil(t, urn)
@@ -1532,7 +1532,7 @@ func Test0076_WhitespaceInInputRejected(t *testing.T) {
 // NEW SEMANTICS TESTS: ? (unspecified) and ! (must-not-have)
 // ============================================================================
 
-func Test0077_UnspecifiedQuestionMarkParsing(t *testing.T) {
+func Test0567_UnspecifiedQuestionMarkParsing(t *testing.T) {
 	// ? parses as unspecified
 	urn, err := NewTaggedUrnFromString("cap:ext=?")
 	require.NoError(t, err)
@@ -1545,8 +1545,8 @@ func Test0077_UnspecifiedQuestionMarkParsing(t *testing.T) {
 	assert.Equal(t, "cap:?ext", urn.ToString())
 }
 
-// TEST0078: Must not have exclamation parsing
-func Test0078_MustNotHaveExclamationParsing(t *testing.T) {
+// TEST0568: Must not have exclamation parsing
+func Test0568_MustNotHaveExclamationParsing(t *testing.T) {
 	urn, err := NewTaggedUrnFromString("cap:ext=!")
 	require.NoError(t, err)
 
@@ -1558,8 +1558,8 @@ func Test0078_MustNotHaveExclamationParsing(t *testing.T) {
 	assert.Equal(t, "cap:!ext", urn.ToString())
 }
 
-// TEST0079: Question mark pattern matches anything
-func Test0079_QuestionMarkPatternMatchesAnything(t *testing.T) {
+// TEST0569: Question mark pattern matches anything
+func Test0569_QuestionMarkPatternMatchesAnything(t *testing.T) {
 	// Pattern with K=? matches any instance (with or without K)
 	pattern, err := NewTaggedUrnFromString("cap:ext=?")
 	require.NoError(t, err)
@@ -1586,8 +1586,8 @@ func Test0079_QuestionMarkPatternMatchesAnything(t *testing.T) {
 	assert.True(t, matches, "ext=! should match ext=?")
 }
 
-// TEST0080: Question mark in instance
-func Test0080_QuestionMarkInInstance(t *testing.T) {
+// TEST0570: Question mark in instance
+func Test0570_QuestionMarkInInstance(t *testing.T) {
 	// An instance with K=? promises nothing about K, so it satisfies exactly
 	// the patterns that ask for nothing. Satisfying every pattern made
 	// refinement non-transitive: missing ⪯ ?k ⪯ k=v, yet missing ⋠ k=v.
@@ -1616,8 +1616,8 @@ func Test0080_QuestionMarkInInstance(t *testing.T) {
 	assert.True(t, matches, "ext=? should match (no ext)")
 }
 
-// TEST0081: Must not have pattern requires absent
-func Test0081_MustNotHavePatternRequiresAbsent(t *testing.T) {
+// TEST0571: Must not have pattern requires absent
+func Test0571_MustNotHavePatternRequiresAbsent(t *testing.T) {
 	// Pattern with K=! requires the instance to SAY K is absent: a key an
 	// instance does not mention is not a promise that it is absent.
 	pattern, err := NewTaggedUrnFromString("cap:ext=!")
@@ -1641,8 +1641,8 @@ func Test0081_MustNotHavePatternRequiresAbsent(t *testing.T) {
 	assert.True(t, matches, "ext=! should match ext=!")
 }
 
-// TEST0082: Must not have in instance
-func Test0082_MustNotHaveInInstance(t *testing.T) {
+// TEST0572: Must not have in instance
+func Test0572_MustNotHaveInInstance(t *testing.T) {
 	// Instance with K=! conflicts with patterns requiring K
 	instance, err := NewTaggedUrnFromString("cap:ext=!")
 	require.NoError(t, err)
@@ -1669,8 +1669,8 @@ func Test0082_MustNotHaveInInstance(t *testing.T) {
 	assert.True(t, matches, "ext=! should match (no ext)")
 }
 
-// TEST0083: Full cross product matching
-func Test0083_FullCrossProductMatching(t *testing.T) {
+// TEST0573: Full cross product matching
+func Test0573_FullCrossProductMatching(t *testing.T) {
 	// Comprehensive test of all instance/pattern combinations
 	check := func(instance, pattern string, expected bool, msg string) {
 		inst, err := NewTaggedUrnFromString(instance)
@@ -1719,8 +1719,8 @@ func Test0083_FullCrossProductMatching(t *testing.T) {
 	check("cap:k=v", "cap:k=w", false, "K=v/K=w")
 }
 
-// TEST0084: Mixed special values
-func Test0084_MixedSpecialValues(t *testing.T) {
+// TEST0574: Mixed special values
+func Test0574_MixedSpecialValues(t *testing.T) {
 	// Test URNs with multiple special values
 	pattern, err := NewTaggedUrnFromString("cap:required;optional=?;forbidden=!;exact=pdf")
 	require.NoError(t, err)
@@ -1750,8 +1750,8 @@ func Test0084_MixedSpecialValues(t *testing.T) {
 	assert.False(t, matches)
 }
 
-// TEST0085: Serialization round trip special values
-func Test0085_SerializationRoundTripSpecialValues(t *testing.T) {
+// TEST0575: Serialization round trip special values
+func Test0575_SerializationRoundTripSpecialValues(t *testing.T) {
 	// All special values round-trip correctly
 	originals := []string{
 		"cap:ext=?",
@@ -1770,8 +1770,8 @@ func Test0085_SerializationRoundTripSpecialValues(t *testing.T) {
 	}
 }
 
-// TEST0086: Compatibility with special values
-func Test0086_CompatibilityWithSpecialValues(t *testing.T) {
+// TEST0576: Compatibility with special values
+func Test0576_CompatibilityWithSpecialValues(t *testing.T) {
 	// TEST576: Compatibility via bidirectional accepts
 	mustNot, _ := NewTaggedUrnFromString("cap:ext=!")
 	mustHave, _ := NewTaggedUrnFromString("cap:ext=*")
@@ -1815,8 +1815,8 @@ func Test0086_CompatibilityWithSpecialValues(t *testing.T) {
 	assert.True(t, biAccepts(unspecified, missing))
 }
 
-// TEST0087: Specificity with special values
-func Test0087_SpecificityWithSpecialValues(t *testing.T) {
+// TEST0577: Specificity with special values
+func Test0577_SpecificityWithSpecialValues(t *testing.T) {
 	// Six-form ladder: ?x=0, x?=v=1, x=*=2, x!=v=3, x=v=4, !x=5.
 	exact, _ := NewTaggedUrnFromString("cap:a=x;b=y;c=z")    // 3 * 4 = 12
 	mustHave, _ := NewTaggedUrnFromString("cap:a;b;c")       // 3 * 2 = 6
@@ -2200,7 +2200,7 @@ func Test0595_BuilderMatchingWithBuiltUrn(t *testing.T) {
 }
 
 // TEST: Builder rejects empty value
-func Test0088_BuilderRejectsEmptyValue(t *testing.T) {
+func Test0541_BuilderRejectsEmptyValue(t *testing.T) {
 	_, err := NewTaggedUrnBuilder("cap").Tag("key", "").Build()
 	assert.Error(t, err)
 	assert.Contains(t, err.Error(), "empty value")
@@ -2350,6 +2350,31 @@ func Test6755_UnquotedValueTakesAnyNonSeparator(t *testing.T) {
 	assert.Equal(t, ErrorInvalidCharacter, errorCode(t, err))
 
 	for _, u := range []*TaggedUrn{urn, symbols} {
+		assert.True(t, mustParse(t, u.ToString()).Equals(u))
+	}
+}
+
+// TEST7427: An unquoted value is lowered by Unicode case mapping, every letter with a lowercase form, and a value lowering would change prints quoted
+func Test7427_UnquotedValueLoweredByUnicode(t *testing.T) {
+	assert.Equal(t, exact("été"), mustParse(t, "t:k=ÉTÉ").Constraint("k"))
+	// Final_Sigma: a capital sigma ending a word lowers to `ς`.
+	assert.Equal(t, exact("σας"), mustParse(t, "t:k=ΣΑΣ").Constraint("k"))
+	assert.Equal(t, exact("i̇"), mustParse(t, "t:k=İ").Constraint("k"))
+
+	quoted := mustParse(t, `t:k="ÉTÉ"`)
+	assert.Equal(t, exact("ÉTÉ"), quoted.Constraint("k"))
+	assert.Equal(t, `t:k="ÉTÉ"`, quoted.ToString())
+
+	assert.True(t, mustParse(t, "t:k=été").Equals(mustParse(t, `t:k="été"`)))
+
+	// A titlecase letter is changed by lowering, so it is quoted.
+	titlecase := mustParse(t, `t:k="ǅ"`)
+	assert.Equal(t, exact("ǅ"), titlecase.Constraint("k"))
+	assert.Equal(t, `t:k="ǅ"`, titlecase.ToString())
+
+	for _, u := range []*TaggedUrn{
+		mustParse(t, "t:k=ÉTÉ"), mustParse(t, "t:k=ΣΑΣ"), mustParse(t, "t:k=İ"), quoted, titlecase,
+	} {
 		assert.True(t, mustParse(t, u.ToString()).Equals(u))
 	}
 }
