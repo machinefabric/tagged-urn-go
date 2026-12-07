@@ -156,19 +156,6 @@ func Test8700_InvalidTaggedUrn(t *testing.T) {
 	assert.Equal(t, ErrorInvalidFormat, err.(*TaggedUrnError).Code)
 }
 
-// TEST8701: Valueless tag parsing
-func Test8701_ValuelessTagParsing(t *testing.T) {
-	// Value-less tag is now valid and treated as wildcard
-	taggedUrn, err := NewTaggedUrnFromString("cap:optimize")
-
-	assert.NotNil(t, taggedUrn)
-	assert.NoError(t, err)
-	value, exists := taggedUrn.GetTag("optimize")
-	assert.True(t, exists)
-	assert.Equal(t, Present(), value)
-	assert.Equal(t, "cap:optimize", taggedUrn.ToString())
-}
-
 // TEST8702: Invalid characters
 func Test8702_InvalidCharacters(t *testing.T) {
 	taggedUrn, err := NewTaggedUrnFromString("cap:type@invalid=value")
@@ -418,18 +405,8 @@ func Test0530_WildcardTag(t *testing.T) {
 	assert.True(t, matches)
 }
 
-// TEST8706: Subset
-func Test8706_Subset(t *testing.T) {
-	urn, err := NewTaggedUrnFromString("cap:generate;ext=pdf;output=binary;target=thumbnail;")
-	require.NoError(t, err)
-
-	subset := urn.Subset([]string{"type", "ext"})
-
-	assert.Equal(t, "cap:ext=pdf", subset.ToString())
-}
-
-// TEST8707: Merge
-func Test8707_Merge(t *testing.T) {
+// TEST0528: Merge two URNs and extract a subset of tags
+func Test0528_MergeAndSubset(t *testing.T) {
 	urn1, err := NewTaggedUrnFromString("cap:generate")
 	require.NoError(t, err)
 
@@ -440,6 +417,10 @@ func Test8707_Merge(t *testing.T) {
 	require.NoError(t, err)
 
 	assert.Equal(t, "cap:ext=pdf;generate;output=binary", merged.ToString())
+
+	subset := merged.Subset([]string{"type", "ext"})
+
+	assert.Equal(t, "cap:ext=pdf", subset.ToString())
 }
 
 // TEST0529: Merge prefix mismatch
@@ -483,8 +464,8 @@ func Test8709_EqualityDifferentPrefix(t *testing.T) {
 	assert.False(t, urn1.Equals(urn2))
 }
 
-// TEST8710: Urn matcher
-func Test8710_UrnMatcher(t *testing.T) {
+// TEST0527: Find best matching URN by specificity from a list of candidates
+func Test0527_BestMatch(t *testing.T) {
 	matcher := &UrnMatcher{}
 
 	urns := []*TaggedUrn{}

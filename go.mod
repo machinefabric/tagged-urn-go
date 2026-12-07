@@ -1,5 +1,5 @@
 module github.com/machinefabric/tagged-urn-go
-// version: 1.166.4
+// version: 1.167.9
 
 go 1.22
 
