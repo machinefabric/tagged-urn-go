@@ -1,11 +1,11 @@
 module github.com/machinefabric/tagged-urn-go
-// version: 1.167.9
+// version: 1.168.14
 
 go 1.22
 
 // The relations are decided by code generated from ../formal (package formal), which runs
 // on lungo's runtime through lungo-go, at exactly the lungo release that generated it.
-require github.com/machinefabric/lungo-go v1.131.83
+require github.com/machinefabric/lungo-go v1.132.0
 
 require github.com/stretchr/testify v1.8.4
 
